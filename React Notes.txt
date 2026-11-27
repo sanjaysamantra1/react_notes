@@ -24,10 +24,10 @@ Syllabus
 -Routing
 -Lazy Loading
 -HigherOrder Component
--EsLint
--Unit Testing (JEST / vitest)
 -Context API
 -REDUX  (State Management)
+-EsLint
+-Unit Testing (JEST / vitest)
 -GraphQL
 -Deployment
 
@@ -556,7 +556,7 @@ Browser extension
 2. mobile simulator
 3. React Developer Tools
 4. Redux DevTools
-   window.__REDUX_DEVTOOLS_EXTENSION__ && window.__REDUX_DEVTOOLS_EXTENSION__()
+   
 
 
 
@@ -1280,17 +1280,25 @@ react-js-search
 Pagination
 ==========
 1. npm install react-paginate  
-2. import ReactPaginate from 'react-paginate';
+
+2. import ReactPaginateModule from 'react-paginate' 
+   const ReactPaginate = ReactPaginateModule.default || ReactPaginateModule
+
 3. Add the below code in a component
       <ReactPaginate
-        breakLabel="..."
-        nextLabel="next >"
-        onPageChange={handlePageClick}
-        pageRangeDisplayed={5}
-        pageCount={pageCount}
-        previousLabel="< previous"
-        renderOnZeroPageCount={null}
-      />
+                breakLabel="..."
+                nextLabel="next >"
+                onPageChange={handlePageClick}
+                pageRangeDisplayed={5}
+                pageCount={pageCount}
+                previousLabel="< previous"
+                renderOnZeroPageCount={null}
+                containerClassName="pagination"
+                pageLinkClassName="page-num"
+                previousLinkClassName="page-num"
+                nextLinkClassName="page-num"
+                activeLinkClassName="active"
+            />
 Note: For complete code plz refer 'react_programs.txt' file
 
 
@@ -1309,7 +1317,7 @@ Assignment
 
 React Events
 ============
--React events allow our components respond to user actins like clicks, typing, form submission, mouse movement, keyboard actions etc. 
+-React events allow our components respond to user actions like clicks, typing, form submission, mouse movement, keyboard actions etc. 
 
 -few most commonly used Events are: onClick , onChange , onSubmit, onKeyUp, onMouseEnter
 
@@ -1341,7 +1349,7 @@ React Events
     }
    <button onClick={()=>deleteEmployee(emp.id)} className="btn btn-danger">Delete</button>
 
--To use both (custom arguement + Event Object)
+-To use both (custom arguement + x)
 	const deleteEmployee = (id, event)=>{
         console.log(`Employee with id ${id} is being deleted...`)
     }
@@ -1442,36 +1450,6 @@ Advantages:
 
 
 
-
-Component Communication
-=======================
-Parent ->  Child    (props)
-Child  ->  Parent   (callback function)
-Siblings  (Lift State Up - Shared State in Common Parent)
-
-
-Child To Parent:	
-1. Define a function in parent which takes the data as a parameter.	
-2. Pass that function as a prop to the child.	
-3. Call the function using props.Function_name in the child, pass in the data as the argument.	
-
-
-
-
-Assignment
-==========
--Create a component(EmployeeCRUD), which holds array of employees.
--Create 2 Child Components(EmployeeTable , EmployeeAdd)
--Pass data from EmployeeCRUD to EmployeeTable, EmployeeTable should display the data in table
--all the logic/functions should be present in Parent Component(EmployeeCRUD)
--have delete button against every employee(row) to perform delete operation
--EmployeeAdd component should have form & adds a new employee to the table (insert a new record to the array)
-  use SnackBar to display message ('Employ Added Successfully' - message should be maintained in a constant file)
-
-
- 
-
-
 Component vs PureComponent
 ==========================
 -PureComponent is exactly the same as Component except that it handles the 
@@ -1494,14 +1472,18 @@ Component vs PureComponent
 
 
 
+
+
 React.memo()
 ============
--React.memo() prevents a child component from re-rendering when its props are not changed
--React.memo() is a Higher-Order Component (HOC).
--It is used with child components that receive props.
+Problem: Every time the parent component re-renders, the child component also re-renders, even though it's props haven't changed.
+
+-React.memo() prevents a child component from unnecessary re-rendering when its props are not changed.
 -When a component is wrapped with React.memo(), React re-renders it only when its props change.
+-React.memo() is a Higher-Order Function/Component (HOC).
+-It is used with child components that receive props.
 -React.memo() performs a shallow comparison of props. If the props are unchanged, React reuses the previous rendered result.
--Avoids unnecessary re-rendering when parent components re-render.
+
 
 Example:
 function UserCard({ name }) {
@@ -1521,26 +1503,24 @@ Note: React.memo() adds prop comparision cost and only helps when components are
 useMemo()
 =========
 -useMemo() is used to cache (memoize) the result of an expensive calculation.
--It helps avoid unnecessary re-calculations during re-renders.
--useMemo() returns a memoized value.
+-It helps improve application performance by avoiding unnecessary recalculations during component re-renders.
 -The function passed to useMemo() executes only when one of its dependencies changes.
 -If the dependency array is empty ([]), the calculation runs only on the initial render.
 -useMemo() should be used for expensive calculations such as filtering, sorting, or complex computations.
 -useMemo() returns a memoized value, whereas useCallback() returns a memoized function.
+-Syntax : const memoizedValue = useMemo(() => {
+			return calculateValue();
+		}, [dependencies]);
+
 
 Example:
 // Runs on every render
-const calculation = expensiveCalculation(count);
 const filteredProducts = products.filter((product) => {
     console.log("filtering...");
     return product.toLowerCase().includes(searchText.toLowerCase());
   });
 
 // Runs only when dependency changes
-const calculation = useMemo(
-  () => expensiveCalculation(count),
-  [count]
-);
 const filteredProducts = useMemo(() => {
     console.log("Filtering products...");
     return products.filter(product => product.toLowerCase().includes(searchText.toLowerCase()));
@@ -1553,7 +1533,7 @@ const filteredProducts = useMemo(() => {
 
 useCallback()
 =============
--useCallback() returns a memoized version of a function.
+-useCallback() returns a memoized/cached version of a function.
 -It helps prevent unnecessary re-creation of functions during component re-renders.
 -It is used when passing functions as props to child components.
 -It preserves the same function reference between parent renders unless its dependencies change.
@@ -1698,28 +1678,31 @@ componentWillUnmount()
 
 LifeCycle hooks in Functional Component
 ========================================
+-Every component in React goes through 3 phases
+	1.Mounting - Loading the Component to the DOM
+	2.Updating - Updating State value, new value is displayed in UI
+	3.Unmounting - Removing the component from the DOM
 -Functional Components don't have lifecycle methods like class components.
--lifecycle behaviour is handled with hooks , primarily useEffect()
+-lifecycle behaviour is handled with useEffect() hook 
 
 
 useEffect()
 ----------
--useEffect() is a React hook that allows to execute some code after the component is initially rendered & when state change happens.
+-useEffect() is a React hook used to execute some code after the component is initially rendered & when state change happens.
 -Common Functionalities : fetching data from API , Updating DOM , timers , event listeners
 -fetching user data when selected user Id changes
 
 -useEffect() takes a callback function as the 1st argument and a dependency array as the 2nd argument.
-  Example:
-  useEffect(() => {}, [])
+  Example: useEffect(() => {}, [])
 
--If the 2nd argument is omitted, the effect runs after every render (state and prop changes).
+-If the 2nd argument(dependency array) is omitted, the effect runs during (Initial Render + Every State Change)
   useEffect(() => {})
   
 -When the dependency array is empty ([]), the effect runs only once after the initial render 
  the effect will not re-run when state value changes
  useEffect(() => {}, [])
 
--If dependencies are provided, the effect runs whenever any dependency value changes.
+-If dependencies are provided, the effect runs During (Initial Render + any dependency value changes)
  useEffect(() => {}, [a,b])
   
 -We can have multiple useEffect() hooks in the same component to handle different side effects.
@@ -1736,17 +1719,17 @@ useEffect()
 
 How to use componentWillUnmount in Functional Components
 ========================================================
-import React, { useEffect } from 'react';
 const ComponentExample => () => {
     useEffect(() => {
-        // Anything in here is fired on component mount.
+        // Anything written here is called during initial render & State is updated
+		
         return () => {
-            // Anything in here is fired on component unmount.
+            // Anything written here is fired on component unmount.
         }
     }, [])
 }
 
-Note: When the state is updated, the component gets re-rendered, Hence the component gets unmounted and gets rendered again.
+Note: When the state is updated, dthe component gets re-rendere, Hence the component gets unmounted and gets rendered again.
 
 
 
@@ -1773,7 +1756,7 @@ useRef
 	<input ref={inputRef} />
 	
 -its value is available in .current 
-      console.log(inputRef.current);
+      console.log(inputRef.current.value);
 	  
 -Common UseCases:
 		-Access DOM Elements ( input, video, div )
@@ -1803,10 +1786,10 @@ React Forms
 -get the field value by using the 'event.target.value', 
  get the field name by using 'event.target.name'
 -control the submit action by adding an event handler with onSubmit attribute.
-  <form onSubmit={this.submitHandler}> 
+  <form onSubmit={submitHandler}> 
     <button>submit</button>
   </form>
--use event.preventDefault() to prevent the form from actually being submitted.(to avoid page refresh)
+-use event.preventDefault() to prevent the form actually being submitted.(to avoid page refresh)
 
 
 -A form can be validated on change or while submitting the form.
@@ -1846,11 +1829,11 @@ dynamic inputs								no					yes
 -Uncontrolled inputs are like traditional HTML form inputs.
 -Form data is handled by the DOM itself.
 -They remember what we typed. we can then get their value using a ref.
--To write an uncontrolled component, instead of writing an event handler for every state update, you can use a ref to get form values from the DOM.
--you have to ‘pull’ the value from the field when you need it.(ex:-form submit)
--there is no updating of any state when you change the input-box value.
+-To write an uncontrolled component, instead of writing an event handler for every state update, we can use a ref to get form values from the DOM.
+-we have to ‘pull’ the value from the field when we need it.(ex:-form submit)
+-there is no updating of any state when we change the input-box value.
 -Let React to specify the initial value, but leave subsequent updates uncontrolled.
--To handle this case, you can specify a 'defaultValue' attribute instead of value.
+-To handle this case, we can specify a 'defaultValue' attribute instead of value.
 
 
 -Controlled form components are defined with a value property. 
@@ -1860,6 +1843,8 @@ dynamic inputs								no					yes
  <input onChange={this.onChange} value={this.state.name} />
  
 
+
+
 NPM Libraries for Form Handling
 ===============================
 1. https://www.npmjs.com/package/react-hook-form
@@ -1868,10 +1853,11 @@ NPM Libraries for Form Handling
 
 
 
+
+
 useActionState
 ===============
 useActionState → manage the state/result of an action
-
 For form submit → server/action → result + pending state → useActionState.
 
 
@@ -1912,7 +1898,31 @@ HEAD - Get Headers only	, Same as GET but no response body
 OPTIONS - Returns Supported HTTP Methods
           Used in CORS
           Browser preflight requests	
-		 
+
+
+
+Idempotent
+----------
+-An HTTP method is idempotent if making the same request multiple times results in the same server state.
+-The response may be same or different, but the data on the server doesnt change after the first request.
+-POST is non-idempotent, Whereas GET,PUT,PATCH,DELETE are idempotent
+
+POST   api/users
+{'name':'sanjay','address':'Bangalore'}
+1st request --> User Created ( id=10 )
+2nd request --> User Created ( id=11 )
+3rd request --> another User Created ( id=12 )
+-Server state changes every time, POST is non-idempotent
+
+PUT  api/users/1 
+{'name':'sanjay','address':'Bangalore'}
+1st request --> user becomes  (Sanjay,Bangalore)
+2nd request --> user is still  (Sanjay,Bangalore)
+10th request --> user is still  (Sanjay,Bangalore)
+-Server state stays the same, PUT is idempotent		 
+
+
+
 
 PUT vs POST
 -----------
@@ -1987,11 +1997,9 @@ DELETE /employees/{id}
 
 Ways of Fetching Data
 =====================
-There are many ways to extract data from API in React:
-1. using fetch() , then()
-2. using async-await syntax
-3. using Axios library
-4. using custom hooks
+1. using fetch() 
+2. using Axios library
+3. using custom hooks
 
 
 
@@ -2022,17 +2030,16 @@ HTTP with axios
    import axios from 'axios';   
 3. Use the http methods
     const fetchUsers = async () => {
-		const url = "https://jsonplaceholder.typicode.com/users";
-		const response = await axios.get(url);
-		setUsers(response.data);
+		let response = await axios.get('https://jsonplaceholder.typicode.com/users')
+        setUsers(response.data);
     };
   
 
 
-Fetch()
+fetch()
 ======
 -Built into modern browsers and Node.js (no installation required).
--Request body often needs to be converted to JSON using JSON.stringify()
+-Request body needs to be converted to JSON using JSON.stringify()
 -Requires response.json() to parse JSON responses
 -Supports request cancellation via AbortController, but does not have a built-in timeout option.
 -No native support for interceptors.
@@ -2093,7 +2100,7 @@ Making multiple requests with axios.all()
 ========================================
 -Executes multiple requests in parallel, not sequentially.
 -Similar to Javascript's Promise.all()
--Total execution time depends on the trequest that takes the maximum time to complete.
+-Total execution time depends on the request that takes the maximum time to complete.
 -If one request fails, Promise.all()/axios.all() fails immediately.
 
 ex:
@@ -2111,7 +2118,7 @@ ex:
 
 Http Interceptors
 =================
--An Interceptor is a function which is executed automatically for every request.
+-An Interceptor is a function which is executed automatically for every HTTP request.
 
 -There are 2 places to intercept:
 	a. Before a request is sent to server (Request Interceptor)
@@ -2128,7 +2135,7 @@ Request Interceptors: Runs before the request is sent
 	-Add Common Headers
 	-Log the Request
 
-Response Interceptors: Runs after API Responsds
+Response Interceptors: Runs after API Responds
 	-Retry Http Call
 	-Global Error Handling
 
@@ -2142,9 +2149,7 @@ Ex: axios.interceptors.request.use(authInterceptor)
 How to Run Interceptor for few APIs
 ===================================
 -We can write condition to control for which all APIs interceptor will run & for whicll all APIs interceptor will not run.
-
 await client.get('/products',{skipAuthInterceptor:true});
-
 condition:
 	if(config.skipAuthInterceptor){
 		return config;
@@ -2178,6 +2183,8 @@ React Higher Order Components (HOCs)
 -A Higher Order Component is a JavaScript function that accepts a component as an argument and returns a new enhanced component.
 	EnhancedComponent = higherOrderComponent(OriginalComponent)
 -HOCs do not modify the original component. Instead, they wrap the originalcomponent and provide additional functionality.
+	EnhancedComponent = OriginalComponent + Additional functionality From the HOC
+ 
 -Benefits:	
 	1. Code Reusability
 	2. Centralized Logic
@@ -2259,15 +2266,16 @@ Steps for Routing
    
 4. add the <Routes> element (ensures that only one component is rendered at a time)
    and add <Route> to create the link between components    (Body.js)
-    <Routes>
-        <Route exact path="/" element={<Home />} />
-        <Route exact path="/home" element={<Home />} />
-        <Route exact path="/aboutus" element={<AboutUs />} />
-        <Route exact path="/products" element={<Products />} />
-        <Route path="*" element={<NotFound />} /> (No Match Route)
-    </Routes>	
+		<Routes>
+            <Route exact path="/" element={<Home />} />
+            <Route exact path="/home" element={<Home />} />
+            <Route exact path="/aboutus" element={<AboutUs />} />
+            <Route exact path="/careers" element={<Careers />} />
+            <Route exact path="/contactus" element={<ContactUs />} />
+            <Route path="*" element={<NotFound />} />
+        </Routes>
 	
-5. Add a Link for each component and use to="URL" to link them.
+5. Add a Link for each component and use to="URL" to link them. (navbar.jsx)
 		<ul className="navbar-nav me-auto mb-2 mb-lg-0">
             <li className="nav-item">
               <Link className="nav-link" to="/home">Home</Link>
@@ -2342,13 +2350,13 @@ Path Params
 1. Create UserDetails Component and configure a route 
    <Route path="/userdetails/:id" element={<UserDetails />} />
    
-2. create a link to that route (UserList - for Every User)
+2. create a link to userdetails route (UserList --> for Every User)
    <Link to={`/userdetails/${id}`}>Details</Link>
    
-3. Read the Parameter data and display
+3. Read the Parameter data in UserDetails Component & display
    const { id } = useParams();
    <h1>This is the details of product - {id}</h1>
-   
+    
    
    
 Query params
@@ -2357,15 +2365,15 @@ Query params
    <Route path="/productdetails" element={<ProductDetails />} />
    
 2. create a link & navigation logic (ProductList page)
-  const navigate = useNavigate();
-  const navigateHandler = (title, price) => {
-    navigate({
-      pathname: "/productdetails",
-      search: `?${createSearchParams({ title, price })}`,
-    });
-  };
+   const navigate = useNavigate();
+   const navigateHandler = (id, title, price) => {
+        navigate({
+            pathname: "/productdetails",
+            search: `?${createSearchParams({ id, title, price })}`,
+        });
+    };
    <button className="btn btn-secondary" onClick={() => {
-              navigateHandler(title, price);
+              navigateHandler(id, title, price);
             }}>details</button>
 
 3. collect params data and display (productDetails page)
@@ -2460,10 +2468,11 @@ Code Splitting/Lazy Loading
 
 
 -Faster initial page load, Loads components only when needed
--React.lazy() is used to load a component dynamically.
+-React.lazy() is used to load a component dynamically/Lazily.
 
 Eager Import: import OtherComponent from './OtherComponent';
 Lazy Import : const OtherComponent = React.lazy(() => import('./OtherComponent'));
+
 
 Suspense
 --------
@@ -2475,7 +2484,7 @@ Suspense
 
 Lazy Loading
 =============
-Step-1: Use Dynamic import for the component 
+Step-1: Use Dynamic/Lazy import for the component 
 		const Products = lazy(()=>import('../list/Products'))
 		
 Step-2: A lazy-loaded component must be wrapped inside Suspense
@@ -2681,7 +2690,7 @@ ESLint
 -It Examines and list down the errors , bad practices, style issues present in our project.
 
 
-1. npm i eslint -g
+1. npm i eslint 
 2. npm init @eslint/config@latest --force
          (OR) 
    npx eslint --init
@@ -2717,25 +2726,39 @@ export default [
 
 Environment Variables
 =====================
--Environment variables allow to define values on a system-wide level. 
--Avoid the hassle of where to put them in code. 
--It keeps sensitive data separated from code.
--There is a built-in environment variable called NODE_ENV,we can read it from process.env.NODE_ENV
-  npm start     NODE_ENV   development
-  npm test      NODE_ENV   test
-  npm run build NODE_ENV   production
--follow the below steps to create custom environment variables
- 1. create .env file in project
- 2. Add variables in that file
-    Note:create custom environment variables beginning with REACT_APP_
- 3. use environemnt variable in any component
-    console.log(process.env.REACT_APP_MY_NAME);
-	<h1>Your name is: {process.env.REACT_APP_MY_NAME}</h1>
+-Environment variables are used to store configuration values outside the source code.
+-Environment variables help to manage things like:
+	API URLs
+	API Keys
+	Backend Server URLs
+	Application Settings
+	Development & Productions Configurations
+	
+Steps:
+======
+Step-1: Create different environment files
+        .env
+		.env.development
+		.env.qa
+		.env.production
 
-https://create-react-app.dev/docs/adding-custom-environment-variables/
+Step-2: Add environment variables in the files
+        VITE_API_URL=http://localhost:5000/api 
+		VITE_APP_ENV=development/qa/production
 
+Step-3: Update Package.json
+        "scripts": {
+			"dev": "vite",
+			"dev:qa": "vite --mode qa",
+			"dev:prod": "vite --mode production",
+			"build": "vite build",
+			"build:qa": "vite build --mode qa",
+			"build:prod": "vite build --mode production"
+		}
 
-
+Step-4: Access the variables 
+        const apiUrl = import.meta.env.VITE_API_URL;
+		const environment = import.meta.env.VITE_APP_ENV;
 
 
 
@@ -2748,13 +2771,24 @@ Context API
 -ex: current authenticated user, theme, or preferred language.
 
 -There are 3 main steps to use the React context:
-1. Create context using the React.createContext({}) method
-   export const ThemeContext = createContext('light');
+1.  Create context using createContext({}) and create a Provider
+    export const ThemeContext = createContext();
+	export const ThemeProvider = ({ children }) => {
+		const [theme, setTheme] = useState('light');
+		const toggleTheme = () => {
+			setTheme((prev) => {
+				return prev === 'light' ? 'dark' : 'light';
+			})
+		}
+		return <ThemeContext.Provider value={{ theme, toggleTheme }}>
+			{children}
+		</ThemeContext.Provider>
+	}
 	
-2. Create a Provider that supplies the data to components
-	<ThemeContext value="dark">
-	    <ComponentX />
-	<ThemeContext.Provider>
+2.  Provide the data to components
+	 <ThemeProvider>
+        <App />
+     </ThemeProvider>
 	   
 3. Consume the context value. 
 	const themeContext = useContext(ThemeContext);
@@ -2951,6 +2985,7 @@ useEffect
 useReducer
 ----------
 -useReducer is a hook,convenient for dealing with more complex state changes in React components.
+-useReducer is usually preferable to useState when you have complex state logic that involves multiple sub-values
 -useReducer borrows some theory from Redux,the concepts of reducers, action, and dispatch.
 -useReducer Hook accepts two arguments. 
  useReducer(<reducer>, <initialState>)

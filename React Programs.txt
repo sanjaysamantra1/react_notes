@@ -1217,26 +1217,29 @@ export default class Demo1 extends PureComponent {
 
 Program-33: react memo
 **********************
-import React, { useState } from "react";
-import Demo2 from "../demo2/Demo2";
-
-export default function Demo() {
-  const [counter, setCounter] = useState(0);
-  const [cars, setCars] = useState(["tata", "honda", "maruti"]);
-  return (
-    
-function Demo2(props) {
-  console.log("demo-2 render called");
-  return (
-    <div>
-      Demo2
-      {props.cars.map((car) => {
-        return <li>{car}</li>;
-      })}
-    </div>
-  );
+export default function ParentDemo() {
+    console.log('Parent rendering...')
+    const [count, setCount] = useState(0);
+    const [courseName, setCourseName] = useState('ReactJS');
+    return <>
+        <div>Parent Component</div>
+        <div>count:{count}</div>
+        <button className="btn btn-primary mx-2" onClick={() => setCount(count + 1)}>Increment</button>
+        <button className="btn btn-secondary" onClick={() => setCourseName('Angular')}>update course</button>
+        <ChildDemo courseName={courseName} />
+    </>
 }
-export default React.memo(Demo2);
+---------
+function ChildDemo(props) {
+    console.log('Child rendering...')
+    return <>
+        <div>Child Component</div>
+        <div>courseName:{props.courseName}</div>
+    </>
+}
+export default React.memo(ChildDemo);
+
+
 
 
 
@@ -1251,7 +1254,7 @@ export default function UseEffectDemo1() {
         console.log("use effect called");
     }, [a, b]);
     return <>
-        <div>Demo</div>
+        <div>UseEffect Demo</div>
         <div>a:{a}  b:{b}  c:{c}</div>
 
         <button onClick={() => setA(15)}>update A</button>
@@ -2239,63 +2242,36 @@ export default function HoverCounter() {
 
 
 
-Program-59: With HOC
+Program-59: Authentication HOC (Private Routes)
 *********************
-withcounter.js
---------------
-import React, { useState } from "react";
-const UpdatedComponent = (OriginalComponent) => {
-  function CounterHOC() {
-    const [count, setCount] = useState(0);
-    const increment = () => {
-      setCount(count + 1);
-    };
-    return <OriginalComponent count={count} increment={increment} />;
-  }
-  return CounterHOC;
-};
-export default UpdatedComponent;
-
-
-
-clickCounter.js
----------------
-import React from "react";
-import CounterHOC from "./CounterHOC";
-function ClickCounterWithHOC(props) {
-  return (
-    <button onClick={props.increment}> Clicked {props.count} Times</button>
-  );
+function withAuth(WrappedComponent) {
+  return function ProtectedComponent(props) {
+    const isLoggedIn = localStorage.getItem("token");
+    if (!isLoggedIn) {
+      return <h2>Please login first!</h2>;
+    }
+    return <WrappedComponent {...props} />;
+  };
 }
-export default CounterHOC(ClickCounterWithHOC);
 
-
-hovercounter.js
---------------
-import React from "react";
-import CounterHOC from "./CounterHOC";
-function HoverCounterWithHOC(props) {
-  return (
-    <button onMouseOver={props.increment}> Clicked {props.count} Times</button>
-  );
+function Dashboard() {
+  return <h1>Welcome to Dashboard</h1>;
 }
-export default CounterHOC(HoverCounterWithHOC);
+const ProtectedDashboard = withAuth(Dashboard);
+
 
 
 
 Program-60: Logging using HOC
 ******************************
-export default function WithLogger(InputComponent) {
+export default function WithLogger(InputComponent) {  // HOC
     return function EnhancedComponent(props) {
         useEffect(() => {
-            console.log(`Component ${InputComponent.name} mounted.`);
+            console.log(`Component ${InputComponent.name} mounted/Updated`);
             return () => {
                 console.log(`Component ${InputComponent.name} unmounted.`);
             };
         }, []);
-        useEffect(() => {
-            console.log(`Component ${InputComponent.name} updated.`);
-        });
         console.log(`${InputComponent.name} rendered`);
         return <InputComponent {...props} />;
     };
@@ -2353,7 +2329,7 @@ program-62: Path param
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 
-function UserDetail() {
+export default function UserDetail(){
   const { id } = useParams();
   const [user, setUser] = useState(null);
   useEffect(() => {
@@ -2374,7 +2350,7 @@ function UserDetail() {
     </>
   );
 }
-export default UserDetail;
+
 
 
 
@@ -2396,6 +2372,7 @@ export default function ProtectedRoute({ children }) {
   }
   return children;
 }
+
 
 
 
