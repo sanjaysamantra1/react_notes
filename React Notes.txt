@@ -19,17 +19,18 @@ Syllabus
 -Pure Component
 -Memo Component
 -Form
+-HigherOrder Component
 -Http - Axios
 -Interceptors
 -Routing
 -Lazy Loading
--HigherOrder Component
+-Deployment
+-EsLint
 -Context API
 -REDUX  (State Management)
--EsLint
 -Unit Testing (JEST / vitest)
 -GraphQL
--Deployment
+
 
 
 
@@ -2485,7 +2486,7 @@ Suspense
 Lazy Loading
 =============
 Step-1: Use Dynamic/Lazy import for the component 
-		const Products = lazy(()=>import('../list/Products'))
+		const ProductList = lazy(()=>import('../list/ProductList'))
 		
 Step-2: A lazy-loaded component must be wrapped inside Suspense
         <Suspense fallback={<div>Loading...</div>}>
@@ -2625,14 +2626,6 @@ https://create-react-app.dev/docs/deployment/#github-pages
 
 
 
-WebPack
--------
--Webpack is an open-source JavaScript module bundler.
--It is made primarily for JavaScript, but it can transform front-end assets like
- HTML, CSS, and images if the corresponding loaders are included.
--webpack takes modules with dependencies and generates static assets 
- representing those modules.
-
 
 
 package.json vs package-lock.json
@@ -2716,7 +2709,9 @@ export default [
     rules: {
       'no-unused-vars': 'warn',
       'no-console': 'error',
-      'no-debugger': 'error'
+      'no-debugger': 'error',
+	  'eqeqeq': 'error',
+      'no-var': 'error',
     }
   },
 ];
@@ -2743,7 +2738,7 @@ Step-1: Create different environment files
 		.env.production
 
 Step-2: Add environment variables in the files
-        VITE_API_URL=http://localhost:5000/api 
+        VITE_API_URL=http://endeavourtech.dev.net/stockanalytics
 		VITE_APP_ENV=development/qa/production
 
 Step-3: Update Package.json
@@ -2770,6 +2765,7 @@ Context API
 -useful and ideal for small applications where state changes are minimal.
 -ex: current authenticated user, theme, or preferred language.
 
+
 -There are 3 main steps to use the React context:
 1.  Create context using createContext({}) and create a Provider
     export const ThemeContext = createContext();
@@ -2785,12 +2781,12 @@ Context API
 		</ThemeContext.Provider>
 	}
 	
-2.  Provide the data to components
+2.  Provide the data to components (main.jsx)
 	 <ThemeProvider>
         <App />
      </ThemeProvider>
 	   
-3. Consume the context value. 
+3. Consume the context value
 	const themeContext = useContext(ThemeContext);
 	<div>Context Data is: {themeContext}</div>
 			
@@ -2984,12 +2980,12 @@ useEffect
 
 useReducer
 ----------
--useReducer is a hook,convenient for dealing with more complex state changes in React components.
--useReducer is usually preferable to useState when you have complex state logic that involves multiple sub-values
+-useReducer is a hook,convenient for dealing with more complex state changes in a React component.
+-useReducer is usually preferable to useState when we have complex state logic that involves multiple sub-values
 -useReducer borrows some theory from Redux,the concepts of reducers, action, and dispatch.
--useReducer Hook accepts two arguments. 
- useReducer(<reducer>, <initialState>)
--The useReducer Hook returns the current state and a dispatch method.
+-useReducer Hook accepts two arguments
+ useReducer(reducer, initialState)
+-useReducer returns the  state and dispatch method.
  const [todos, dispatch] = useReducer(reducer, initialTodos);
 
 
@@ -3042,10 +3038,13 @@ Custom Hook
 
 Unit Testing
 ============
--Unit testing is a great discipline which can lead to 40%-80% reductions in production bug density.
--Improves our application architecture and maintainability.
--Provides quick feedback on file-save, tells you whether the changes you made worked or not. 
--This can replace console.log() and clicking around in the UI to test changes. 
+-Unit Testing is a type of software testing where individual units or components of a software are tested. 
+-The purpose is to validate that each unit of the software code performs as expected. 
+-Unit Testing is done during the development (coding phase) of an application by the developers. 
+-Unit Tests isolate a section of code and verify its correctness. 
+-A unit may be an individual function ,block, component, class etc.
+ 
+
 
 
 Jest 
@@ -3065,15 +3064,17 @@ Jest
 
 
 
-vitest
+vitest  
 ======
+-vitest testing framework powered by Vite (https://vitest.dev/guide/) 
+
 1. install vitest
-   npm install -D vitest@latest @vitest/coverage-v8@latest 
+   npm install -D vitest@latest @vitest/coverage-v8@latest  
    
-2. create a script in package.json
-    "test": "vitest"
-	"test:ui": "vitest --ui"
-	"test:coverage": "vitest run --coverage"
+2. create  scripts in package.json
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
 	
 3. Run tests
    npm run test
@@ -3147,6 +3148,33 @@ toContain()
 toBeInstanceOf()
 
 
+
+
+
+Test a Component
+================
+1. npm install -D vitest jsdom @testing-library/react  @testing-library/jest-dom
+
+2. Create a Setup File add below content(vitest.setup.js)
+   import '@testing-library/jest-dom/vitest';
+    
+3. update vitest.config file
+    import { defineConfig } from 'vitest/config';
+	import react from '@vitejs/plugin-react';
+	export default defineConfig({
+		plugins: [react()],
+		test: {
+			environment: 'jsdom',
+			globals: true,
+			setupFiles: ['./vitest.setup.js'],
+		},
+	})
+
+
+
+
+
+
 Setup & TearDown
 ================
 -we need to do some work before tests run (initialize data, connect to a database, start a server) and clean up after the test runs.
@@ -3159,28 +3187,6 @@ afterAll()       After all the testcases  (1 Time)
 
 
 
-
-Test a Component
-================
-1. npm install -D vitest jsdom @testing-library/react  @testing-library/jest-dom
-
-2. Create a Setup File add below content(vitest.setup.js)
-   import '@testing-library/jest-dom/vitest';
-    
-3. update vitest.config file
-   import react from '@vitejs/plugin-react'
-	// https://vite.dev/config/
-	export default defineConfig({
-	  plugins: [react()],
-	  test: {
-		environment: 'jsdom',
-		globals:true,
-		setupFiles: ['./vitest.setup.js'], 
-	  },
-	})
-
-
- 
  
 describe.only() - focused describe. If it exists, jasmine will run only fdescribe spec and ignore other type of describe (describe and xdescribe).
 describe.skip() - disabled describe. It will never be executed.
@@ -3210,7 +3216,7 @@ Server Side Rendering
 
 GraphQL
 =======
--GraphQL is a query language for APIs developed by Facebook.
+-GraphQL is a query language for APIs developed by Facebook/Meta.
 -GraphQL overcomes major shortcomings of REST.
 -in REST for each resource we define multiple endpoints (GET,POST PUT,PATCH,DELETE)
 -Instead of multiple endpoints, we expose a single /graphql endpoint where clients ask exactly for what they need
@@ -3224,6 +3230,7 @@ How It Works
 -The server returns just that data in a single response.
 -Strongly typed schema defines all possible queries and data types.
 
+
 Advantages
 =========
 -No over-fetching or under-fetching: Clients get only what they ask for.
@@ -3231,7 +3238,7 @@ Advantages
 -Strongly typed schema: Great for auto-generating documentation, validation, and tooling.
 -Easier to evolve APIs: Adding fields doesn’t break clients.
 
--The most popular  GraphQL library is Apollo Client.  
+-The most popular  GraphQL library is Apollo Client.  (https://www.apollographql.com/docs/react)
 
 
 | Feature               REST                        GraphQL                        
@@ -3240,7 +3247,6 @@ Advantages
 | Data Fetching       | Fixed responses            | Flexible queries                   |
 | Over/Under Fetching | Common                     | Rare                               |
 | Versioning          | Usually via URL/versioning | Often avoided via schema evolution |
-| Tooling             | Mature and simple          | Powerful but more complex          |
 | Caching             | HTTP cache friendly        | Needs custom caching strategies    |
 | Learning Curve      | Easier                     | Steeper                            |
 

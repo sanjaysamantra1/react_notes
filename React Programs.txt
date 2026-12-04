@@ -2580,12 +2580,12 @@ Program-68: Redux TaskList/ToDoList Example
 1. install react-redux And @reduxjs/toolkit
    npm install @reduxjs/toolkit react-redux
 
-2. Create Folders & Files for actions, reducers, store and components
+2. Create Folders & Files for Slice , Store & Component
      store-->store.js
 	 features/todo --> todoSlice.js
 	 components--> ToDoList.js , ToDo.js, AddToDo.js 
 	 
-3. Create a Redux "slice" reducer with createSlice , Export the generated slice reducer and action creators	
+3. Create a Redux "slice" with createSlice , Export the generated slice reducer and action creators	
 
 	import { createSlice } from '@reduxjs/toolkit';
 	const initialState = {
@@ -2695,7 +2695,7 @@ Program-68: Redux TaskList/ToDoList Example
 8. AddToDo.js
 	import React, { useRef } from 'react'
 	import { useDispatch } from 'react-redux';
-	import { addToDo } from '../features/todo/todoSlice';
+	import { addToDo } from '../../features/todo/todoSlice';
 	export default function AddToDo() {
 		const dispatch = useDispatch();
 		const myRef1 = useRef();
@@ -2936,7 +2936,8 @@ Program-72:  Portals
 
 
 Program: Unit testing - Counter
-===============================import { render, screen, fireEvent } from "@testing-library/react";
+===============================
+import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import CounterDemo1 from "../../src/components/counter/CounterDemo1";
 describe("CounterDemo1", () => {
@@ -3130,6 +3131,7 @@ Program-74: graphQL
     <App />
   </ApolloProvider>
   
+  
 4. Fetch data with useQuery
    import { gql } from '@apollo/client';
    import { useQuery } from '@apollo/client/react';
@@ -3145,6 +3147,8 @@ Program-74: graphQL
 	  }
 	`;
    const { loading, error, data } = useQuery(GET_COUNTRIES_QUERY);
+   
+   
    
    
    
@@ -3285,31 +3289,24 @@ export default function StarRating() {
 
 Design Question-2 : Folder Explorer
 ************************************
-import React, { useState } from "react";
+import { useState } from "react";
+
 export default function Folder({ folderInfo }) {
     const [expand, setExpand] = useState(false);
 
     if (folderInfo.isFolder) { // if folder
         return <div>
             <span onClick={() => setExpand(!expand)} style={{ cursor: 'pointer' }}>
-                📁
-                {folderInfo.name}
-                <br />
+                📁 {folderInfo.name} <br />
             </span>
-            <div
-                style={{ display: expand ? "block" : "none", paddingLeft: "20px" }}
-            >
+            <div style={{ display: expand ? "block" : "none", paddingLeft: "20px" }}>
                 {folderInfo.items.map((subfolderInfo, ind) => (
                     <Folder folderInfo={subfolderInfo} key={ind} />
                 ))}
             </div>
         </div>
     } else { // if file
-        return <span>
-            🏢
-            {folderInfo.name} <br />
-        </span>
-
+        return <span>🏢{folderInfo.name} <br /></span>
     }
 }
 
@@ -3327,11 +3324,14 @@ const countries = [
     "Spain", "United Kingdom", "United States"
 ];
 export default function Autocomplete() {
-    const [search, setSearch] = useState(""), [suggestions, setSuggestions] = useState([]);
+    const [search, setSearch] = useState("");
+    const [suggestions, setSuggestions] = useState([]);
     useEffect(() => {
-        const timer = setTimeout(() =>
-            setSuggestions(search ? countries.filter(c =>
-                c.toLowerCase().includes(search.toLowerCase())) : []), 500);
+        const timer = setTimeout(() => {
+            const suggestedValues = search ? countries.filter(country =>
+                country.toLowerCase().includes(search.toLowerCase())) : [];
+            setSuggestions(suggestedValues);
+        }, 500);
         return () => clearTimeout(timer);
     }, [search]);
     return (
@@ -3370,9 +3370,7 @@ export default function TrafficLight() {
         const timerId = setTimeout(() => {
             setCurrentColor(next);
         }, duration);
-        return () => {
-            clearTimeout(timerId);
-        };
+        return () => clearTimeout(timerId);
     }, [currentColor]);
 
     return <div className="wrapper">
@@ -3424,7 +3422,7 @@ import { useState } from "react";
 const products = [
     { id: 1, name: "Laptop", price: 60000 },
     { id: 2, name: "Phone", price: 30000 },
-    { id: 3, name: "Headphones", price: 5000 }
+    { id: 3, name: "watch", price: 5000 }
 ];
 export default function ShoppingCart() {
     const [cart, setCart] = useState([]);
